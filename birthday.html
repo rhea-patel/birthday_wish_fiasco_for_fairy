@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rx: Fairy's Birthday Formula 🧪</title>
+    <style>
+        :root { --rx-blue: #0077b6; --rx-pink: #ff4d6d; }
+        body { margin: 0; background: #f4f7f6; font-family: 'Courier New', monospace; text-align: center; overflow-x: hidden; }
+        
+        /* Interactive Background Canvas */
+        #molecule-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.6; }
+
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        
+        /* Floating Beaker Animation */
+        .beaker { 
+            font-size: 100px; cursor: pointer; 
+            filter: drop-shadow(0 0 10px rgba(0,119,182,0.3)); 
+            animation: bounce 2s infinite ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Surprise Section Animation */
+        #surprise { display: none; padding: 20px; animation: chem-reaction 1s ease-out; position: relative; z-index: 10; }
+        @keyframes chem-reaction { from { filter: blur(10px); opacity: 0; transform: scale(0.9); } to { filter: blur(0px); opacity: 1; transform: scale(1); } }
+        
+        .prescription-paper { 
+            background: white; max-width: 500px; margin: auto; padding: 30px; 
+            border: 1px solid #ddd; box-shadow: 15px 15px 0px #bee3f8; position: relative;
+        }
+
+        .microscope-zone {
+            background: #eef2f3; border-radius: 50%; width: 150px; height: 150px;
+            margin: 20px auto; display: flex; align-items: center; justify-content: center;
+            border: 4px solid var(--rx-blue); cursor: zoom-in; transition: 0.3s;
+        }
+        .microscope-zone:hover { transform: scale(1.1); background: #fff; border-color: var(--rx-pink); }
+
+        .video-container { width: 100%; border-radius: 10px; overflow: hidden; margin: 15px 0; border: 3px solid var(--rx-blue); }
+        video { width: 100%; display: block; }
+        
+        .molecule { position: fixed; pointer-events: none; z-index: 1000; font-weight: bold; }
+        .btn { 
+            background: var(--rx-blue); color: white; border: none; padding: 15px 30px; 
+            border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s;
+        }
+        .btn:hover { background: #005b8c; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <canvas id="molecule-bg"></canvas>
+
+    <div id="intro" class="hero">
+        <h1 style="color: var(--rx-blue); letter-spacing: 2px;">STRICTLY FOR: FAIRY PADEL</h1>
+        <div class="beaker" onclick="igniteReaction()">🧪</div>
+        <p><b>PHARMACEUTICAL GRADE SURPRISE</b></p>
+        <p style="color: #888;">(Click the flask to dispense magic)</p>
+    </div>
+
+    <div id="surprise">
+        <div class="prescription-paper">
+            <h2 style="color: var(--rx-blue); text-align: left;">℞ PHARMACY REPORT</h2>
+            <hr>
+            <p style="text-align: left;"><b>PATIENT:</b> FAIRY PATEL<br><b>DOB:</b> 21 DEC 2006</p>
+            
+            <div class="video-container">
+                <video id="vid1" loop muted playsinline><source src="young_sis.mp4" type="video/mp4"></video>
+            </div>
+
+            <div class="video-container">
+                <video id="vid2" loop muted playsinline><source src="sister_hug.mp4" type="video/mp4"></video>
+            </div>
+
+            <p><i>Click the lens to view molecular birthday wishes:</i></p>
+            <div class="microscope-zone" onclick="alert('LAB ALERT: Patient shows a toxic level of AWESOMENESS. Blood type is currently 100% Glitter and Caffeine. Side effects of being Fairy include: blinding people with your smile and making everyone else look boring. Prescription: 5kg of Cake, administered immediately by mouth! Happy Birthday! 🎉🎂✨')">  
+                <span style="font-size: 40px;">🔬</span>
+            </div>
+
+            <button class="btn" onclick="location.reload()">RE-DISPENSE REACTION 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Background Molecule Animation
+        const canvas = document.getElementById('molecule-bg');
+        const ctx = canvas.getContext('2d');
+        let dots = [];
+        function init() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            for(let i=0; i<40; i++) dots.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5), vy: (Math.random()-0.5)});
+        }
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.strokeStyle = "rgba(0, 119, 182, 0.1)";
+            ctx.fillStyle = "rgba(0, 119, 182, 0.2)";
+            dots.forEach((d, i) => {
+                d.x += d.vx; d.y += d.vy;
+                if(d.x<0 || d.x>canvas.width) d.vx *= -1; if(d.y<0 || d.y>canvas.height) d.vy *= -1;
+                ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, Math.PI*2); ctx.fill();
+                for(let j=i+1; j<dots.length; j++) {
+                    let dist = Math.hypot(d.x-dots[j].x, d.y-dots[j].y);
+                    if(dist < 150) { ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(dots[j].x, dots[j].y); ctx.stroke(); }
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', init);
+        init(); draw();
+
+        function igniteReaction() {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('surprise').style.display = 'block';
+            document.getElementById('vid1').play();
+            document.getElementById('vid2').play();
+            setInterval(createMolecules, 200);
+        }
+
+        function createMolecules() {
+            const particles = ['💊', 'H₂O', 'C₈H₁₁NO₂', '💉', '✨', '🧬'];
+            const el = document.createElement('div');
+            el.className = 'molecule';
+            el.innerText = particles[Math.floor(Math.random() * particles.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.top = '100vh';
+            el.style.color = Math.random() > 0.5 ? '#0077b6' : '#ff4d6d';
+            el.style.fontSize = Math.random() * 20 + 15 + 'px';
+            document.body.appendChild(el);
+
+            el.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: `translateY(-${window.innerHeight + 100}px) rotate(360deg)`, opacity: 0 }
+            ], { duration: 4000, easing: 'linear' }).onfinish = () => el.remove();
+        }
+    </script>
+</body>
+</html>
